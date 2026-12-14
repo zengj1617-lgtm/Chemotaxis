@@ -1,21 +1,106 @@
-<!DOCTYPE html>
-	<head>
-		<meta charset="utf-8">
-		<title>Title</title>
-		<link href='http://fonts.googleapis.com/css?family=Open+Sans' rel='stylesheet' type='text/css'>
-		<link rel="stylesheet" href="styles.css">
-		<script src="processing.js"></script>
-	</head>
-	<body>
-		<header>
-			<h1>Headline</h1>
-		</header>
-			<section id="content">
-				<canvas id="Chemotaxis" data-processing-sources="Chemotaxis.pde">
-				</canvas>
-		    </section>
-	    <footer>
-		    Footer
-	    </footer>
-	</body>
-</html>
+Bacteria[] colony = new Bacteria[300];
+
+void setup() {
+  size(400, 400);
+  frameRate(60);
+
+  for (int i = 0; i < colony.length; i++) {
+    colony[i] = new Bacteria();
+  }
+}
+
+void draw() {
+  background(15, 20, 30);
+
+  for (int i = 0; i < colony.length; i++) {
+    colony[i].move();
+    colony[i].show();
+  }
+
+  noFill();
+  stroke(255);
+  ellipse(mouseX, mouseY, 25, 25);
+
+  fill(255);
+  textSize(16);
+
+}
+
+class Bacteria {
+  int x;
+  int y;
+  int c;
+
+  Bacteria() {
+    x = width / 2;
+    y = height / 2;
+
+    c = color(
+      (int)(Math.random() * 256),
+      (int)(Math.random() * 256),
+      (int)(Math.random() * 256)
+    );
+  }
+
+  void move() {
+    // Movements
+    x += (int)(Math.random() * 7) - 3;
+    y += (int)(Math.random() * 7) - 3;
+
+    // Biased random walk
+    if (Math.random() < 0.35) {
+
+      if (mousePressed) {
+        // Move away from the mouse
+        if (x < mouseX) {
+          x -= 2;
+        } else if (x > mouseX) {
+          x += 2;
+        }
+
+        if (y < mouseY) {
+          y -= 2;
+        } else if (y > mouseY) {
+          y += 2;
+        }
+
+      } else {
+        // Move toward the mouse
+        if (x < mouseX) {
+          x += 2;
+        } else if (x > mouseX) {
+          x -= 2;
+        }
+
+        if (y < mouseY) {
+          y += 2;
+        } else if (y > mouseY) {
+          y -= 2;
+        }
+      }
+    }
+
+    // Keep bacteria inside the screen
+    if (x < 0) {
+      x = 0;
+    }
+
+    if (x > width) {
+      x = width;
+    }
+
+    if (y < 0) {
+      y = 0;
+    }
+
+    if (y > height) {
+      y = height;
+    }
+  }
+
+  void show() {
+    noStroke();
+    fill(c);
+    ellipse(x, y, 7, 7);
+  }
+}
